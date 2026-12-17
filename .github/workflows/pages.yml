@@ -1,0 +1,56 @@
+name: Deploy browser edition to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Test engine
+        run: node --test web/tests/engine.test.js
+      - name: Vendor gdal3.js + fflate (same-origin copy → GDAL runs in a Web Worker)
+        run: |
+          mkdir -p /tmp/v && cd /tmp/v
+          npm pack gdal3.js@2.8.1 fflate@0.8.2 --silent
+          mkdir g f && tar -xzf gdal3.js-2.8.1.tgz -C g && tar -xzf fflate-0.8.2.tgz -C f
+          mkdir -p $GITHUB_WORKSPACE/web/vendor/gdal3 $GITHUB_WORKSPACE/web/vendor/fflate
+          cp g/package/dist/package/gdal3.js g/package/dist/package/gdal3WebAssembly.wasm g/package/dist/package/gdal3WebAssembly.data $GITHUB_WORKSPACE/web/vendor/gdal3/
+          cp f/package/umd/index.js $GITHUB_WORKSPACE/web/vendor/fflate/index.js
+          cp g/package/LICENSE $GITHUB_WORKSPACE/web/vendor/gdal3/LICENSE || true
+          ls -la $GITHUB_WORKSPACE/web/vendor/*
+      - name: Prepare site
+        run: |
+          rm -rf web/tests
+          touch web/.nojekyll
+          # point the GitHub link at this repository (keeps working for forks)
+          sed -i "s#https://github.com/vjarvis18/opengeoconvert#https://github.com/${GITHUB_REPOSITORY}#" web/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
