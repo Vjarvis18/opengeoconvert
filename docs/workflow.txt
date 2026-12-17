@@ -1,0 +1,11 @@
+Upload (files / ZIP / URL)
+   │  GDAL (WebAssembly) in the browser: ogrinfo -json / gdalinfo -json
+   ▼
+Review & display (layers, fields, CRS, extent, map preview, attribute table)
+   │  ✏️ Edit – vector attributes/geometry, raster crop/NoData/bands/type/resample/CRS/calculator (undoable)
+   │  choose format, output CRS, input CRS (assign), X/Y columns, clip, simplify, GDAL options
+   ▼
+Convert (ogr2ogr / gdalwarp + gdal_translate, one sub-folder per dataset)
+   │
+   ▼
+Download ZIP (+ conversion_log.txt with the exact GDAL commands)

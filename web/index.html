@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenGeoConvert – free GIS / CAD converter & editor that runs in your browser</title>
+  <meta name="description" content="Convert, inspect, edit and reproject GIS and CAD data (SHP, KML, KMZ, GeoJSON, GPKG, DXF, GeoTIFF…) entirely in your browser. Files never leave your computer. Open source, powered by GDAL (WebAssembly).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="styles.css?v=11">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./"><span class="logo">🌍</span><span><b>OpenGeo</b>Convert</span></a>
+  <nav>
+    <button class="tab active" data-tab="convert" data-i18n="nav.convert">Converter</button>
+    <button class="tab" data-tab="coords" data-i18n="nav.coords">Coordinates</button>
+    <button class="tab" data-tab="formats" data-i18n="nav.formats">Formats</button>
+    <button class="tab" data-tab="about" data-i18n="nav.about">About</button>
+    <a class="tab" id="gh-link" href="https://github.com/vjarvis18/opengeoconvert" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+  <div class="top-tools">
+    <label class="lang" title="Language / भाषा"><span aria-hidden="true">🌐</span>
+      <select id="lang-select" aria-label="Language">
+        <option value="en">English</option>
+        <option value="mr">मराठी</option>
+      </select></label>
+    <button id="theme-btn" class="icon-btn" title="Dark / light" aria-label="Toggle dark mode">🌙</button>
+  </div>
+</header>
+
+<div id="engine-bar" class="engine-bar" data-i18n="engine.loading">⏳ Loading the GDAL engine (≈ 30 MB, downloaded once and cached by your browser)…</div>
+
+<main>
+  <section id="tab-convert" class="panel active">
+    <ol class="steps" role="tablist">
+      <li data-step="1" class="current" role="tab" tabindex="0"><span class="num">1</span><span data-i18n="step.1">Upload</span></li>
+      <li data-step="2" role="tab" tabindex="0"><span class="num">2</span><span data-i18n="step.2">Review, display &amp; edit</span></li>
+      <li data-step="3" role="tab" tabindex="0"><span class="num">3</span><span data-i18n="step.3">Options</span></li>
+      <li data-step="4" role="tab" tabindex="0"><span class="num">4</span><span data-i18n="step.4">Download</span></li>
+    </ol>
+
+    <div class="step" id="step-1">
+      <div class="hero">
+        <h1 data-i18n="hero.title">Convert &amp; edit GIS / CAD data – in your browser</h1>
+        <p class="lead" data-i18n-html="hero.lead">Vector &amp; raster · 40+ output formats · any coordinate system · <b>your files never leave your computer</b>.</p>
+        <label id="dropzone" class="dropzone" for="file-input">
+          <div class="dz-inner">
+            <div class="dz-icon">⬆</div>
+            <b data-i18n="dz.title">Drag &amp; drop files here</b> <span data-i18n="dz.or">or click to browse</span>
+            <small data-i18n="dz.formats">Shapefile parts (.shp .shx .dbf .prj…), ZIP archives, KML / KMZ, GeoJSON, GPKG, GML, GPX, DXF, DGN, CSV/XLSX, FlatGeobuf, GeoTIFF, ASCII Grid…</small>
+          </div>
+        </label>
+        <input id="file-input" type="file" multiple hidden>
+        <details class="url-box">
+          <summary data-i18n="url.summary">…or load from URL (server must allow CORS)</summary>
+          <div class="row"><input id="src-url" type="url" placeholder="https://example.com/data.zip"><button id="url-btn" class="btn" data-i18n="url.load">Load</button></div>
+        </details>
+        <div id="recent" class="recent"></div>
+      </div>
+      <div class="features">
+        <div><span class="f-ico">🔒</span><b data-i18n="feat.private.t">Private</b><span data-i18n="feat.private.d">Conversion runs locally via GDAL compiled to WebAssembly. Nothing is uploaded.</span></div>
+        <div><span class="f-ico">🗂️</span><b data-i18n="feat.formats.t">Formats</b><span data-i18n="feat.formats.d">SHP, KML/KMZ, GeoJSON, GPKG, GML, GPX, DXF, DGN, TAB/MIF, CSV, XLSX, ODS, FileGDB, FlatGeobuf, PMTiles, MVT, GeoTIFF, COG, MBTiles, ASCII Grid…</span></div>
+        <div><span class="f-ico">✏️</span><b data-i18n="feat.edit.t">Edit</b><span data-i18n="feat.edit.d">Edit attributes and geometry of vector layers; crop, recalculate, re-type or resample rasters.</span></div>
+        <div><span class="f-ico">🧭</span><b data-i18n="feat.crs.t">Coordinate systems</b><span data-i18n="feat.crs.d">Any EPSG code – reproject or assign a missing CRS.</span></div>
+        <div><span class="f-ico">📦</span><b data-i18n="feat.bulk.t">Bulk</b><span data-i18n="feat.bulk.d">Every dataset inside a ZIP is converted together.</span></div>
+      </div>
+    </div>
+
+    <div class="step hidden" id="step-2">
+      <div class="split">
+        <div class="side card">
+          <div class="side-head"><h2 data-i18n="data.title">Your data</h2><button id="reupload-btn" class="btn small primary" type="button" data-i18n="btn.reupload">⬆ Upload new data</button></div>
+          <div id="ds-list"></div>
+          <div id="skipped" class="muted small"></div>
+          <div class="nav-btns">
+            <button class="btn ghost" data-goto="1" data-i18n="btn.newUpload">← New upload</button>
+            <button class="btn primary" data-goto="3" data-i18n="btn.continue">Continue →</button>
+          </div>
+        </div>
+        <div class="mapwrap card"><div id="map"></div><div id="map-msg" class="map-msg hidden"></div><div id="edit-hint" class="edit-hint hidden"></div></div>
+      </div>
+      <div id="editor" class="editor card hidden"></div>
+      <div id="attr-wrap" class="attr-wrap card hidden"><h3><span data-i18n="attr.title">Attributes</span> <small id="attr-info" class="muted"></small></h3><div id="attr-table"></div></div>
+    </div>
+
+    <div class="step hidden" id="step-3">
+      <div class="card pad">
+        <h2 data-i18n="opt.title">Conversion options</h2>
+        <div class="form-grid">
+          <label><span data-i18n="opt.fmtV">Output format (vector)</span><select id="fmt-vector"></select></label>
+          <label><span data-i18n="opt.fmtR">Output format (raster)</span><select id="fmt-raster"></select></label>
+          <label class="crs-field"><span data-i18n="opt.outCrs">Output coordinate system</span>
+            <input id="out-crs" list="crs-list" data-i18n-ph="opt.outCrsPh" placeholder="Keep original – or e.g. 4326, UTM 54N, JGD2011 IX…" autocomplete="off"></label>
+          <label class="crs-field"><span><span data-i18n="opt.inCrs">Input coordinate system</span> <small data-i18n="opt.inCrsNote">(only if missing / wrong)</small></span>
+            <input id="in-crs" list="crs-list" data-i18n-ph="opt.inCrsPh" placeholder="Detected automatically" autocomplete="off"></label>
+          <datalist id="crs-list"></datalist>
+        </div>
+        <p id="fmt-note" class="note"></p>
+        <details class="advanced">
+          <summary data-i18n="opt.advanced">Advanced options</summary>
+          <div class="form-grid">
+            <label><span data-i18n="opt.clip">Clip to bbox (WGS 84: minLon,minLat,maxLon,maxLat)</span><input id="clip" placeholder="e.g. 141.4,38.6,141.5,38.7"><button class="btn small" id="clip-view" type="button" data-i18n="opt.useView">Use current map view</button></label>
+            <label><span data-i18n="opt.simplify">Simplify tolerance (source units)</span><input id="simplify" type="number" min="0" step="any"></label>
+            <label><span data-i18n="opt.resampling">Raster resampling</span>
+              <select id="resampling"><option>near</option><option>bilinear</option><option>cubic</option><option>cubicspline</option><option>lanczos</option><option>average</option><option>mode</option></select></label>
+            <label><span data-i18n="opt.lco">Layer creation options (-lco, one per line)</span><textarea id="lco" rows="2" placeholder="ENCODING=UTF-8"></textarea></label>
+            <label><span data-i18n="opt.dsco">Dataset creation options (-dsco / -co, one per line)</span><textarea id="dsco" rows="2" placeholder="COMPRESS=LZW"></textarea></label>
+          </div>
+        </details>
+        <div class="nav-btns">
+          <button class="btn ghost" data-goto="2" data-i18n="btn.back">← Back</button>
+          <button class="btn primary" id="convert-btn" data-i18n="btn.convert">Convert now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step hidden" id="step-4">
+      <div class="card pad">
+        <h2 data-i18n="res.title">Result</h2>
+        <div id="result"></div>
+        <div class="nav-btns">
+          <button class="btn ghost" data-goto="3" data-i18n="btn.changeOpts">← Change options</button>
+          <button class="btn ghost" data-goto="1" data-i18n="btn.other">Convert other data</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-coords" class="panel">
+    <div class="card pad">
+      <h1 data-i18n="coords.title">Coordinate transformation</h1>
+      <p class="lead" data-i18n="coords.lead">Transform coordinate pairs between any two coordinate systems (x/lon first, y/lat second).</p>
+      <div class="form-grid">
+        <label class="crs-field"><span data-i18n="coords.from">From</span><input id="c-src" list="crs-list" value="EPSG:4326"></label>
+        <label class="crs-field"><span data-i18n="coords.to">To</span><input id="c-dst" list="crs-list" value="EPSG:3857"></label>
+      </div>
+      <div class="coords-io">
+        <label><span data-i18n-html="coords.input">Input (one point per line: <code>x y</code> or <code>x,y</code>)</span><textarea id="c-in" rows="10">141.4325 38.6766
+139.6917,35.6895</textarea></label>
+        <label><span data-i18n="coords.output">Output</span><textarea id="c-out" rows="10" readonly></textarea></label>
+      </div>
+      <div class="nav-btns"><button class="btn ghost" id="c-swap" data-i18n="coords.swap">⇄ Swap</button><button class="btn primary" id="c-go" data-i18n="coords.go">Transform</button></div>
+      <p id="c-err" class="error"></p>
+    </div>
+  </section>
+
+  <section id="tab-formats" class="panel">
+    <div class="card pad">
+      <h1 data-i18n="formats.title">Supported formats</h1>
+      <p class="lead" data-i18n-html="formats.lead">Output formats offered by the converter. <b>Input:</b> every driver of the bundled GDAL build (listed below), plus a built-in KML/KMZ reader.</p>
+      <div id="formats-out"></div>
+      <h2 data-i18n="formats.drivers">All drivers in this browser build</h2>
+      <input id="drv-filter" data-i18n-ph="formats.filter" placeholder="Filter drivers…">
+      <div id="drivers"></div>
+    </div>
+  </section>
+
+  <section id="tab-about" class="panel">
+    <div class="card pad about">
+      <h1 data-i18n="about.title">About</h1>
+      <p data-i18n-html="about.p1">OpenGeoConvert is an open-source (MIT) GIS/CAD data converter and editor. This edition runs <b>entirely in your browser</b>: it uses <a href="https://github.com/bugra9/gdal3.js" target="_blank" rel="noopener">gdal3.js</a> (GDAL + PROJ + GEOS compiled to WebAssembly, LGPL-2.1). Your files are processed in memory on your device and are never uploaded.</p>
+      <h3 data-i18n="about.editTitle">Editing</h3>
+      <ul>
+        <li data-i18n="about.edit1">Vector (SHP, KML, GeoJSON, GPKG…): edit attribute values, add / rename / delete fields, move vertices, add or delete features, draw new points, lines and polygons. Edits are applied before conversion.</li>
+        <li data-i18n="about.edit2">Raster (GeoTIFF, ASCII Grid…): crop, set NoData, pick / reorder bands, change data type, resample, assign a CRS and a band calculator (e.g. A * 3.28084 or (B - A) / (B + A)).</li>
+        <li data-i18n="about.edit3">Every edit can be undone. Original files on your computer are never changed – download the result in step 4.</li>
+      </ul>
+      <h3 data-i18n="about.trouble">Troubleshooting</h3>
+      <p><span data-i18n="about.engineMode">Engine mode:</span> <code id="engine-mode">loading…</code>. <span data-i18n-html="about.force">Force a mode with <code>?engine=worker</code>, <code>?engine=main</code> or <code>?engine=cdn</code>.</span></p>
+      <button class="btn" id="selftest-btn" data-i18n="about.selftest">Run engine self-test</button>
+      <pre id="selftest-out" class="log hidden"></pre>
+      <h3 data-i18n="about.limits">Limits</h3>
+      <ul>
+        <li data-i18n="about.l1">Large files are limited by browser memory (WebAssembly ≈ 2 GB). Files up to a few hundred MB usually work.</li>
+        <li data-i18n="about.l2">DWG, Parquet, netCDF/HDF and JPEG 2000 are not supported by the browser GDAL build – convert those with desktop GDAL or QGIS first.</li>
+        <li data-i18n="about.l3">Loading from URL needs the remote server to send CORS headers.</li>
+      </ul>
+      <p class="credit"><span data-i18n="about.credit">Developed by</span> <b>Vinod More</b> · GitHub <a href="https://github.com/vjarvis18" target="_blank" rel="noopener">@vjarvis18</a></p>
+    </div>
+  </section>
+</main>
+
+<div id="busy" class="busy hidden"><div class="spinner"></div><span id="busy-msg">Working…</span></div>
+<footer>OpenGeoConvert · MIT · powered by <a href="https://gdal.org" target="_blank" rel="noopener">GDAL</a> via <a href="https://github.com/bugra9/gdal3.js" target="_blank" rel="noopener">gdal3.js</a> · map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <span id="gdal-ver"></span></footer>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="i18n.js?v=11"></script>
+<script src="kml.js?v=11"></script>
+<script src="shp.js?v=11"></script>
+<script src="engine.js?v=11"></script>
+<script src="app.js?v=11"></script>
+<script src="editor.js?v=11"></script>
+</body>
+</html>
