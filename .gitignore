@@ -1,0 +1,4 @@
+*.zip
+.DS_Store
+web/vendor/
+node_modules/
