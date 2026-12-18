@@ -57,11 +57,14 @@ On the first visit the GDAL engine (≈ 30 MB) is downloaded once; after that yo
 
 ## Publish your own copy (GitHub Pages)
 
-1. Fork or push this repository to GitHub.
+If you find this tool useful, please consider giving the repository a ⭐ **Star** before deploying your own copy!
+
+1. **Fork** this repository to your GitHub account (click the **Fork** button at the top right so your version stays linked to upstream updates).
 2. Go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. Push to `main`, or run the *Deploy browser edition to GitHub Pages* workflow by hand.
-   The workflow runs the tests, copies gdal3.js and fflate into `web/vendor/` (same origin, so GDAL can run in a Web Worker) and publishes `web/`.
+   The workflow runs the tests, copies `gdal3.js` and `fflate` into `web/vendor/` (same origin, so GDAL can run in a Web Worker) and publishes `web/`.
 4. Open `https://<your-user>.github.io/<repo-name>/`.
+
 
 ## Run locally
 
